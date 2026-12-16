@@ -11,9 +11,23 @@
 [Spooktacular](https://github.com/Spooky-Labs/spooktacular) runs macOS virtual machines in the background. Manage them from Terminal or an SSH session to the host Mac.
 
 <!-- distribution -->
-## Availability
+## Install Spooktacular
 
-The Homebrew cask is awaiting its first signed installer package. For now, follow the [current installation guide](https://github.com/Spooky-Labs/spooktacular#-install) and download the [notarized release](https://github.com/Spooky-Labs/spooktacular/releases/latest).
+You need Apple silicon, macOS 27 or later, current Homebrew and administrator access.
+Run Homebrew as the user who will manage the VMs.
+
+```sh
+brew install --cask spooky-labs/tap/spooktacular
+spook service status
+man spook
+```
+
+Stop all guests before upgrading or removing the software. Uninstall keeps your VM library and original operator.
+
+```sh
+brew upgrade --cask spooktacular
+brew uninstall --cask spooktacular
+```
 <!-- distribution -->
 
 ## How releases are checked
