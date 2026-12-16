@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+type: software
+title: Spooky Labs Homebrew Tap
+message: "Cite this repository when referencing the packaging and release verification tools. Cite Spooktacular separately when using the VM software."
+authors:
+  - name: Spooky Labs Inc.
+    website: https://spookylabs.ai/
+repository-code: https://github.com/Spooky-Labs/homebrew-tap
+url: https://github.com/Spooky-Labs/homebrew-tap
+license: MIT
+abstract: Homebrew cask definitions and release verification for Spooky Labs software on Apple silicon.
+keywords:
+  - Homebrew
+  - macOS
+  - Apple silicon
+  - software distribution
+  - notarization

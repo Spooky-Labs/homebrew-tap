@@ -1,0 +1,12 @@
+changelog:
+  categories:
+    - title: Casks and installers
+      labels: [enhancement]
+    - title: Fixes
+      labels: [bug]
+    - title: Guides and accessibility
+      labels: [documentation]
+    - title: Dependencies
+      labels: [dependencies]
+    - title: Other changes
+      labels: ['*']
