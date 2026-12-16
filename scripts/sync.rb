@@ -37,7 +37,13 @@ def verify_package(path, version)
       rule = %(anchor apple generic and certificate leaf[subject.OU] = "#{TEAM}" and identifier "#{id}")
       capture("codesign", "--verify", "--strict", "--deep", "-R=#{rule}", file)
     end
-    abort "Missing service helper" unless File.executable?("#{payload}/Library/PrivilegedHelperTools/com.spooktacular.app.service")
+    if Gem::Version.new(version) >= Gem::Version.new("0.3.0")
+      script = "#{app}/Contents/Resources/service-control"
+      abort "Invalid service resource" unless File.file?(script) && !File.symlink?(script) && !File.executable?(script)
+      abort "Mismatched maintenance scripts" unless FileUtils.compare_file(script, "#{component}/Scripts/service-control")
+    else
+      abort "Missing service helper" unless File.executable?("#{payload}/Library/PrivilegedHelperTools/com.spooktacular.app.service")
+    end
     capture("mandoc", "-T", "lint", "-W", "warning", "#{payload}/usr/local/share/man/man1/spook.1")
   end
 end

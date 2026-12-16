@@ -20,16 +20,22 @@ cask "spooktacular" do
   generate_completions_from_executable "/usr/local/bin/spook", "--generate-completion-script", shells: [:bash, :zsh, :fish]
 
   postflight_steps do
-    run "/Library/PrivilegedHelperTools/com.spooktacular.app.service", args: ["configure"], sudo: true
+    run "/usr/bin/codesign", args: ["--verify", "--strict", "--deep", '__REQUIREMENT__', "/Applications/Spooktacular.app"]
+    run "/bin/bash", args: ["/Applications/Spooktacular.app/Contents/Resources/service-control", "configure"], sudo: true
   end
 
-  uninstall script:  {
-              executable:   "/Library/PrivilegedHelperTools/com.spooktacular.app.service",
-              args:         ["detach"],
+  uninstall early_script: {
+              executable:   "/usr/bin/codesign",
+              args:         ["--verify", "--strict", "--deep", '__REQUIREMENT__', "/Applications/Spooktacular.app"],
+              must_succeed: true,
+            },
+            script:       {
+              executable:   "/bin/bash",
+              args:         ["/Applications/Spooktacular.app/Contents/Resources/service-control", "detach"],
               sudo:         true,
               must_succeed: true,
             },
-            pkgutil: "com.spooktacular.app.pkg"
+            pkgutil:      "com.spooktacular.app.pkg"
 
   # VM disks and the operator record are intentionally outside the receipt.
   caveats <<~EOS

@@ -32,6 +32,14 @@ Dir.mktmpdir("spook-tap") do |dir|
         completion = item.artifacts.find { |a| a.class.dsl_key == :generate_completions_from_executable }
         abort "Wrong completion command" unless completion&.commands == ["/usr/local/bin/spook", "--generate-completion-script"]
         abort "Missing shell" unless completion.shells.sort == [:bash, :fish, :zsh]
+        resource = "/Applications/Spooktacular.app/Contents/Resources/service-control"
+        verify, configure = item.artifacts.find { |a| a.class.dsl_key == :postflight_steps }.steps
+        uninstall = item.artifacts.find { |a| a.class.dsl_key == :uninstall }.directives
+        abort "Missing signature check" unless verify["args"].include?("--verify") && !verify["allow_failure"] &&
+                                              uninstall.dig(:early_script, :args) == verify["args"]
+        abort "Wrong configuration script" unless configure["sudo"] && configure["args"] == [resource, "configure"]
+        abort "Wrong removal script" unless uninstall.dig(:script, :args) == [resource, "detach"] &&
+                                           uninstall.dig(:script, :must_succeed) && uninstall.dig(:script, :sudo)
       end
       abort "Wrong artifacts" unless item.artifacts.map { |a| a.class.dsl_key }.sort == expected.sort
       abort "Wrong artifact" unless item.url.to_s.end_with?("/v#{item.version}/Spooktacular-#{item.version}-macos-arm64.pkg")
