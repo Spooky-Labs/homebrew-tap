@@ -1,0 +1,52 @@
+name: Homebrew
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 */6 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: homebrew-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check the Homebrew definition
+        run: |
+          ruby -c scripts/sync.rb
+          ruby scripts/check.rb
+
+  sync:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    needs: check
+    runs-on: macos-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Check the latest public release and verify its installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ruby scripts/sync.rb
+      - name: Validate and publish changes
+        run: |
+          set -euo pipefail
+          ruby scripts/check.rb
+          if [[ ! -f Casks/spooktacular.rb ]]; then exit 0; fi
+          git add -- Casks/spooktacular.rb README.md
+          if git diff --cached --quiet; then exit 0; fi
+          git diff --cached --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Update verified Spooktacular cask"
+          git push origin HEAD:main

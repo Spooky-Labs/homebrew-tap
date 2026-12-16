@@ -1,0 +1,32 @@
+name: Installation or update problem
+description: Report a packaging, download, or Homebrew error
+title: "[Spooktacular] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: operation
+    attributes:
+      label: What failed?
+      options: [Install, Upgrade, Reinstall, Uninstall, Discovery, Other]
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: macOS and Homebrew versions
+      description: Include the output of sw_vers -productVersion and brew --version.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps and expected result
+      description: List the commands you ran and the first unexpected result.
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Relevant output
+      description: Redact account names, tokens, IPs, hostnames and paths containing personal information.
+      render: text

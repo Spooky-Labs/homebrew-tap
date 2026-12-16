@@ -1,0 +1,6 @@
+.DS_Store
+*.pkg
+*.p12
+*.p8
+*.key
+.env*
