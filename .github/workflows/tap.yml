@@ -28,6 +28,8 @@ jobs:
   sync:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     needs: check
+    outputs:
+      updated: ${{ steps.publish.outputs.updated }}
     runs-on: macos-latest
     timeout-minutes: 15
     permissions:
@@ -39,6 +41,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: ruby scripts/sync.rb
       - name: Validate and publish changes
+        id: publish
         run: |
           set -euo pipefail
           ruby scripts/check.rb
@@ -50,3 +53,37 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m "Update verified Spooktacular cask"
           git push origin HEAD:main
+          echo 'updated=true' >> "$GITHUB_OUTPUT"
+
+  install:
+    needs: sync
+    if: needs.sync.outputs.updated == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: xcode-27
+    timeout-minutes: 15
+    permissions: {}
+    steps:
+      - name: Install from the public tap on a fresh Apple Silicon Mac
+        run: |
+          set -euo pipefail
+          brew install --cask spooky-labs/tap/spooktacular
+          spook --version
+          spook --color never service status | tee "$RUNNER_TEMP/status"
+          grep -Eq '^Service +spookd [0-9.]+ online$' "$RUNNER_TEMP/status"
+          grep -Eq '^vmnet +entitled$' "$RUNNER_TEMP/status"
+          grep -Eq '^Virtualization +entitled$' "$RUNNER_TEMP/status"
+          spook ps -a --json
+          man -w spook
+      - name: Check removal and reinstall with an existing operator and library
+        run: |
+          set -euo pipefail
+          library="/Library/Application Support/Spooktacular"
+          marker=$(mktemp "$library/retention.XXXXXXXX")
+          brew uninstall --cask spooktacular
+          test -f "$marker"
+          test ! -e /usr/local/bin/spook
+          test ! -e /Applications/Spooktacular.app
+          test ! -e /Library/LaunchDaemons/com.spooktacular.app.daemon.plist
+          brew install --cask spooky-labs/tap/spooktacular
+          spook service status
+          test -f "$marker"
+          brew uninstall --cask spooktacular
