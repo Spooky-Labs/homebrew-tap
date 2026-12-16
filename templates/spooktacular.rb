@@ -17,6 +17,8 @@ cask "spooktacular" do
 
   pkg "Spooktacular-#{version}-macos-arm64.pkg"
 
+  generate_completions_from_executable "/usr/local/bin/spook", "--generate-completion-script", shells: [:bash, :zsh, :fish]
+
   postflight_steps do
     run "/Library/PrivilegedHelperTools/com.spooktacular.app.service", args: ["configure"], sudo: true
   end

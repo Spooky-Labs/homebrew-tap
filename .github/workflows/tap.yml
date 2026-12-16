@@ -73,6 +73,12 @@ jobs:
           grep -Eq '^Virtualization +entitled$' "$RUNNER_TEMP/status"
           spook ps -a --json
           man -w spook
+          if spook --generate-completion-script zsh >/dev/null 2>&1; then
+            prefix=$(brew --prefix)
+            test -s "$prefix/share/zsh/site-functions/_spook"
+            test -s "$prefix/etc/bash_completion.d/spook"
+            test -s "$prefix/share/fish/vendor_completions.d/spook.fish"
+          fi
       - name: Check removal and reinstall with an existing operator and library
         run: |
           set -euo pipefail
