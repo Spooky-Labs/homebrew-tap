@@ -1,6 +1,6 @@
 cask "spooktacular" do
-  version "0.2.0"
-  sha256 "097f1cac5d3ed78af4d758771cdc42e3a4a78849e85fd2939e86fa6cebad65c4"
+  version "0.3.0"
+  sha256 "c80b0062395c30c2f4a021b05efac8f901aee7314fd07b4d69634c491d123fa3"
 
   url "https://github.com/Spooky-Labs/spooktacular/releases/download/v#{version}/Spooktacular-#{version}-macos-arm64.pkg"
   name "Spooktacular"
@@ -17,17 +17,25 @@ cask "spooktacular" do
 
   pkg "Spooktacular-#{version}-macos-arm64.pkg"
 
+  generate_completions_from_executable "/usr/local/bin/spook", "--generate-completion-script", shells: [:bash, :zsh, :fish]
+
   postflight_steps do
-    run "/Library/PrivilegedHelperTools/com.spooktacular.app.service", args: ["configure"], sudo: true
+    run "/usr/bin/codesign", args: ["--verify", "--strict", "--deep", '-R=anchor apple generic and certificate leaf[subject.OU] = "4AM5US9G8B" and identifier "com.spooktacular.app"', "/Applications/Spooktacular.app"]
+    run "/bin/bash", args: ["/Applications/Spooktacular.app/Contents/Resources/service-control", "configure"], sudo: true
   end
 
-  uninstall script:  {
-              executable:   "/Library/PrivilegedHelperTools/com.spooktacular.app.service",
-              args:         ["detach"],
+  uninstall early_script: {
+              executable:   "/usr/bin/codesign",
+              args:         ["--verify", "--strict", "--deep", '-R=anchor apple generic and certificate leaf[subject.OU] = "4AM5US9G8B" and identifier "com.spooktacular.app"', "/Applications/Spooktacular.app"],
+              must_succeed: true,
+            },
+            script:       {
+              executable:   "/bin/bash",
+              args:         ["/Applications/Spooktacular.app/Contents/Resources/service-control", "detach"],
               sudo:         true,
               must_succeed: true,
             },
-            pkgutil: "com.spooktacular.app.pkg"
+            pkgutil:      "com.spooktacular.app.pkg"
 
   # VM disks and the operator record are intentionally outside the receipt.
   caveats <<~EOS
