@@ -66,6 +66,8 @@ jobs:
         run: |
           set -euo pipefail
           brew install --cask spooky-labs/tap/spooktacular
+          brew --version
+          brew list --cask --versions spooktacular
           spook --version
           spook --color never service status | tee "$RUNNER_TEMP/status"
           grep -Eq '^Service +spookd [0-9.]+ online$' "$RUNNER_TEMP/status"
@@ -85,6 +87,9 @@ jobs:
           set -euo pipefail
           library="/Library/Application Support/Spooktacular"
           marker=$(mktemp "$library/retention.XXXXXXXX")
+          brew reinstall --cask spooky-labs/tap/spooktacular
+          spook service status
+          test -f "$marker"
           brew uninstall --cask spooktacular
           test -f "$marker"
           test ! -e /usr/local/bin/spook

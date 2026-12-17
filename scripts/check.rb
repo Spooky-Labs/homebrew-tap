@@ -18,11 +18,13 @@ Dir.mktmpdir("spook-tap") do |dir|
   end
   future = File.join(dir, "candidate.rb")
   File.write(future, Template.render("0.3.0", Digest::SHA256.hexdigest("completion fixture")))
+  modern = File.join(dir, "modern.rb")
+  File.write(modern, Template.render("0.4.2", Digest::SHA256.hexdigest("installer verification fixture")))
   File.write(candidate, content)
   system("ruby", "-c", candidate, exception: true)
   # Evaluate a local candidate without adding a tap, trusting it, or running its hooks.
   system({ "HOMEBREW_NO_AUTO_UPDATE" => "1", "HOMEBREW_DEVELOPER" => "1" },
-         "brew", "ruby", "-e", "candidate = #{candidate.dump}\nfuture = #{future.dump}\n" + <<~'RUBY', exception: true)
+         "brew", "ruby", "-e", "candidate = #{candidate.dump}\nfuture = #{future.dump}\nmodern = #{modern.dump}\n" + <<~'RUBY', exception: true)
     require "cask/cask"
     def cask(token, &block)
       item = Cask::Cask.new(token, &block)
@@ -33,10 +35,19 @@ Dir.mktmpdir("spook-tap") do |dir|
         abort "Wrong completion command" unless completion&.commands == ["/usr/local/bin/spook", "--generate-completion-script"]
         abort "Missing shell" unless completion.shells.sort == [:bash, :zsh]
         resource = "/Applications/Spooktacular.app/Contents/Resources/service-control"
-        verify, configure = item.artifacts.find { |a| a.class.dsl_key == :postflight_steps }.steps
+        steps = item.artifacts.find { |a| a.class.dsl_key == :postflight_steps }.steps
         uninstall = item.artifacts.find { |a| a.class.dsl_key == :uninstall }.directives
-        abort "Missing signature check" unless verify["args"].include?("--verify") && !verify["allow_failure"] &&
-                                              uninstall.dig(:early_script, :args) == verify["args"]
+        early = uninstall.fetch(:early_script)
+        abort "Missing removal check" unless early[:executable] == "/usr/bin/codesign" && early[:must_succeed] &&
+                                             early[:args].first(3) == %w[--verify --strict --deep] &&
+                                             early[:args][3].include?("4AM5US9G8B")
+        if Gem::Version.new(item.version.to_s) >= Gem::Version.new("0.4.2")
+          abort "Unexpected postflight steps" unless steps.length == 1
+        else
+          abort "Missing legacy verification" unless steps.length == 2 && !steps.first["allow_failure"] &&
+                                                      early[:args] == steps.first["args"]
+        end
+        configure = steps.last
         abort "Wrong configuration script" unless configure["sudo"] && configure["args"] == [resource, "configure"]
         abort "Wrong removal script" unless uninstall.dig(:script, :args) == [resource, "detach"] &&
                                            uninstall.dig(:script, :must_succeed) && uninstall.dig(:script, :sudo)
@@ -47,5 +58,6 @@ Dir.mktmpdir("spook-tap") do |dir|
     end
     load candidate
     load future
+    load modern
   RUBY
 end

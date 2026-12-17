@@ -20,7 +20,6 @@ cask "spooktacular" do
   generate_completions_from_executable "/usr/local/bin/spook", "--generate-completion-script", shells: [:bash, :zsh]
 
   postflight_steps do
-    run "/usr/bin/codesign", args: ["--verify", "--strict", "--deep", '__REQUIREMENT__', "/Applications/Spooktacular.app"]
     run "/bin/bash", args: ["/Applications/Spooktacular.app/Contents/Resources/service-control", "configure"], sudo: true
   end
 

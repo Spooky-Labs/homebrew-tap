@@ -37,6 +37,12 @@ def verify_package(path, version)
       rule = %(anchor apple generic and certificate leaf[subject.OU] = "#{TEAM}" and identifier "#{id}")
       capture("codesign", "--verify", "--strict", "--deep", "-R=#{rule}", file)
     end
+    if Template.verifies_in_installer?(version)
+      script = File.read("#{component}/Scripts/postinstall")
+      checks, restore = script.split('/bin/bash "$control" restore', 2)
+      abort "Missing installer signature checks" unless restore && checks.include?("codesign --verify --strict --deep") &&
+                                                        checks.include?(TEAM) && checks.include?("com.spooktacular.app.cli")
+    end
     if Gem::Version.new(version) >= Gem::Version.new("0.3.0")
       script = "#{app}/Contents/Resources/service-control"
       abort "Invalid service resource" unless File.file?(script) && !File.symlink?(script) && !File.executable?(script)

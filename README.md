@@ -30,6 +30,10 @@ brew uninstall --cask spooktacular
 ```
 <!-- distribution -->
 
+## Retry after a Homebrew 7 failure
+
+Starting with 0.4.2, the signed installer verifies the installed app and CLI before restoring the service. If Homebrew reported a failed 0.4.1 postflight, stop all guests, run `brew update` and check `brew list --cask --versions spooktacular`. Upgrade if listed. Otherwise use the install command above, even if the old package left `spook` on disk. Keep the package receipt, VM library and operator record in place.
+
 ## Shell completion
 
 Homebrew installs Bash and Zsh completions. In Fish, enable completion for the current session with `spook --generate-completion-script fish | source`. For persistent completion, run these commands in Fish after installing or upgrading. They write only to your own Fish configuration.
