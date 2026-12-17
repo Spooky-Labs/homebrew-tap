@@ -77,7 +77,8 @@ jobs:
             prefix=$(brew --prefix)
             test -s "$prefix/share/zsh/site-functions/_spook"
             test -s "$prefix/etc/bash_completion.d/spook"
-            test -s "$prefix/share/fish/vendor_completions.d/spook.fish"
+            spook --generate-completion-script fish > "$RUNNER_TEMP/spook.fish"
+            test -s "$RUNNER_TEMP/spook.fish"
           fi
       - name: Check removal and reinstall with an existing operator and library
         run: |

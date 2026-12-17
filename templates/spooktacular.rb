@@ -17,7 +17,7 @@ cask "spooktacular" do
 
   pkg "Spooktacular-#{version}-macos-arm64.pkg"
 
-  generate_completions_from_executable "/usr/local/bin/spook", "--generate-completion-script", shells: [:bash, :zsh, :fish]
+  generate_completions_from_executable "/usr/local/bin/spook", "--generate-completion-script", shells: [:bash, :zsh]
 
   postflight_steps do
     run "/usr/bin/codesign", args: ["--verify", "--strict", "--deep", '__REQUIREMENT__', "/Applications/Spooktacular.app"]
@@ -39,6 +39,7 @@ cask "spooktacular" do
 
   # VM disks and the operator record are intentionally outside the receipt.
   caveats <<~EOS
+    Fish users can run `spook --generate-completion-script fish | source` in Fish.
     Run `spook service status` as the installing user and `man spook` for help.
     Before upgrading or uninstalling, shut down all guests and finish pending work.
     Uninstall preserves your VM library and original operator account.

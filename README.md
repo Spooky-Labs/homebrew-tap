@@ -30,6 +30,15 @@ brew uninstall --cask spooktacular
 ```
 <!-- distribution -->
 
+## Shell completion
+
+Homebrew installs Bash and Zsh completions. In Fish, enable completion for the current session with `spook --generate-completion-script fish | source`. For persistent completion, run these commands in Fish after installing or upgrading. They write only to your own Fish configuration.
+
+```fish
+mkdir -p "$__fish_config_dir/completions"
+spook --generate-completion-script fish > "$__fish_config_dir/completions/spook.fish"
+```
+
 ## How releases are checked
 
 The tap checks the latest stable GitHub release for a macOS installer. Before publishing a cask, it compares the download with GitHub’s SHA-256 digest and the release checksum, verifies the Spooky Labs signing team and Apple notarization, and checks the package contents. Each published cask pins a specific version and SHA-256.
