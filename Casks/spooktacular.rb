@@ -1,6 +1,6 @@
 cask "spooktacular" do
-  version "0.3.0"
-  sha256 "c80b0062395c30c2f4a021b05efac8f901aee7314fd07b4d69634c491d123fa3"
+  version "0.4.0"
+  sha256 "db08b2f1eca47db9a4994d0a2bf34ab73254b9478fb3d1d9554d6001bed0302a"
 
   url "https://github.com/Spooky-Labs/spooktacular/releases/download/v#{version}/Spooktacular-#{version}-macos-arm64.pkg"
   name "Spooktacular"
