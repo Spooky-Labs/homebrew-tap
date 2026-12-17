@@ -79,7 +79,7 @@ jobs:
           grep -Eq '^Service +spookd [0-9.]+ online$' "$RUNNER_TEMP/status"
           grep -Eq '^vmnet +entitled$' "$RUNNER_TEMP/status"
           grep -Eq '^Virtualization +entitled$' "$RUNNER_TEMP/status"
-          spook ps -a --json
+          spook ps -a --json | jq -e '. == []'
           man -w spook
           if spook --generate-completion-script zsh >/dev/null 2>&1; then
             prefix=$(brew --prefix)
@@ -88,6 +88,23 @@ jobs:
             spook --generate-completion-script fish > "$RUNNER_TEMP/spook.fish"
             test -s "$RUNNER_TEMP/spook.fish"
           fi
+      - name: Check signed XPC, statistics and watch cancellation
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          spook stats --guest --json | jq -e '.guests == [] and .hostCPUs > 0'
+          report="$RUNNER_TEMP/stats.jsonl"
+          spook stats --watch --interval 120 --json > "$report" &
+          watcher=$!
+          for attempt in {1..100}; do
+            if [[ -s "$report" ]]; then break; fi
+            sleep 0.1
+          done
+          kill -TERM "$watcher"
+          status=0
+          wait "$watcher" || status=$?
+          test "$status" -eq 130
+          jq -se 'length == 1 and .[0].guests == []' "$report"
       - name: Check removal and reinstall with an existing operator and library
         run: |
           set -euo pipefail
