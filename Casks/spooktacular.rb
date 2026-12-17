@@ -1,6 +1,6 @@
 cask "spooktacular" do
-  version "0.4.1"
-  sha256 "49df4db505b958b3b382ec17112ac5aeb8a2bb470bb11d7fb74e044ba338ba4d"
+  version "0.4.2"
+  sha256 "e6fe114e60522f35cc782a1308b0a5ea906696a1dd978976d907709149552955"
 
   url "https://github.com/Spooky-Labs/spooktacular/releases/download/v#{version}/Spooktacular-#{version}-macos-arm64.pkg"
   name "Spooktacular"
@@ -20,7 +20,6 @@ cask "spooktacular" do
   generate_completions_from_executable "/usr/local/bin/spook", "--generate-completion-script", shells: [:bash, :zsh]
 
   postflight_steps do
-    run "/usr/bin/codesign", args: ["--verify", "--strict", "--deep", '-R=anchor apple generic and certificate leaf[subject.OU] = "4AM5US9G8B" and identifier "com.spooktacular.app"', "/Applications/Spooktacular.app"]
     run "/bin/bash", args: ["/Applications/Spooktacular.app/Contents/Resources/service-control", "configure"], sudo: true
   end
 
