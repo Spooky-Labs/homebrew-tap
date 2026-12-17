@@ -6,6 +6,10 @@ require "open3"
 require "tmpdir"
 require "fileutils"
 require_relative "render"
+require_relative "provenance"
+
+abort "Usage: sync.rb [--verify-only]" unless ARGV.empty? || ARGV == ["--verify-only"]
+verify_only = !ARGV.empty?
 
 REPO = "Spooky-Labs/spooktacular"
 TEAM = "4AM5US9G8B"
@@ -77,7 +81,7 @@ if File.exist?(CASK)
   abort "Invalid previous version" unless Template::VERSION.match?(previous)
   abort "Refusing a downgrade" if Gem::Version.new(version) < Gem::Version.new(previous)
   abort "Existing release has changed" if previous == version && !current.include?(%(sha256 "#{digest}"))
-  exit 0 if body == current
+  exit 0 if body == current && !verify_only
 end
 checksum = "#{file}.sha256"
 assets.fetch(checksum)
@@ -86,7 +90,12 @@ Dir.mktmpdir("spook-release") do |dir|
   path = "#{dir}/#{file}"
   abort "Digest mismatch" unless Digest::SHA256.file(path).hexdigest == digest &&
                                  File.read("#{path}.sha256") == "#{digest}  #{file}\n"
+  Provenance.verify(REPO, release, path, &method(:capture))
   verify_package(path, version)
+end
+if verify_only
+  puts "Verified #{tag} without changing the cask."
+  exit 0
 end
 FileUtils.mkdir_p(File.dirname(CASK))
 File.write(CASK, body)

@@ -45,7 +45,7 @@ spook --generate-completion-script fish > "$__fish_config_dir/completions/spook.
 
 ## How releases are checked
 
-The tap checks the latest stable GitHub release for a macOS installer. Before publishing a cask, it compares the download with GitHub’s SHA-256 digest and the release checksum, verifies the Spooky Labs signing team and Apple notarization, and checks the package contents. Each published cask pins a specific version and SHA-256.
+The tap checks the latest stable GitHub release for a macOS installer. Before publishing a cask, it compares the download with GitHub’s SHA-256 digest and the release checksum, verifies the Spooky Labs signing team and Apple notarization, and checks the package contents. For CI builds from v0.4.4 onward, it also verifies the downloaded installer against the GitHub attestation bundle, release workflow, tag and commit. Explicitly labeled local builds require a matching installer digest on an annotated release tag instead. Each published cask pins a specific version and SHA-256.
 
 Homebrew handles the download and invokes the macOS installer. Administrator approval is required. The background service runs as an unprivileged account.
 
