@@ -5,7 +5,7 @@ cask "spooktacular" do
   url "https://github.com/Spooky-Labs/spooktacular/releases/download/v#{version}/Spooktacular-#{version}-macos-arm64.pkg"
   name "Spooktacular"
   desc "Manage background macOS and Linux virtual machines on Apple silicon"
-  homepage "https://spooky-labs.github.io/spooktacular/"
+  homepage "https://spooktacular.io/"
 
   livecheck do
     url :url

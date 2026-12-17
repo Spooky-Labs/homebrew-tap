@@ -6,7 +6,7 @@
 
 [Spooky Labs](https://spookylabs.ai/) maintains this [third-party Homebrew tap](https://docs.brew.sh/Taps) for our macOS software.
 
-[![Spooktacular · macOS VMs on Apple Silicon](assets/banner.svg)](https://spooky-labs.github.io/spooktacular/)
+[![Spooktacular · macOS VMs on Apple Silicon](assets/banner.svg)](https://spooktacular.io/)
 
 [Spooktacular](https://github.com/Spooky-Labs/spooktacular) runs macOS virtual machines in the background. Manage them from Terminal or an SSH session to the host Mac.
 
