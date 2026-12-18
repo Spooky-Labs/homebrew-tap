@@ -14,12 +14,16 @@
 ## Install Spooktacular
 
 You need Apple silicon, macOS 27 or later, current Homebrew and administrator access.
-Run Homebrew as the user who will manage the VMs.
+Run Homebrew as the user who will manage the VMs. Homebrew uses `sudo` for the signed installer
+and service setup. If Terminal prompts for `Password:`, enter your Mac login password. You can
+run `sudo -v` first to authenticate before the download. Run `brew` and `spook` without `sudo`.
+
+On a standard AWS macOS AMI, `ec2-user` has passwordless sudo. See [Deploy on AWS EC2 Mac](https://spooktacular.io/docs/documentation/spooktacular/aws/).
 
 ```sh
 brew install --cask spooky-labs/tap/spooktacular
 spook service status
-man spook
+spook doctor
 ```
 
 Stop all guests before upgrading or removing the software. Uninstall keeps your VM library and original operator.
