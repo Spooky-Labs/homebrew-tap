@@ -4,7 +4,7 @@ cask "spooktacular" do
 
   url "https://github.com/Spooky-Labs/spooktacular/releases/download/v#{version}/Spooktacular-#{version}-macos-arm64.pkg"
   name "Spooktacular"
-  desc "Manage background macOS and Linux virtual machines on Apple silicon"
+  desc "Create and run virtual machines from the command line"
   homepage "https://spooktacular.io/"
 
   livecheck do
@@ -38,9 +38,14 @@ cask "spooktacular" do
 
   # VM disks and the operator record are intentionally outside the receipt.
   caveats <<~EOS
-    Fish users can run `spook --generate-completion-script fish | source` in Fish.
-    Run `spook service status` as the installing user and `man spook` for help.
-    Before upgrading or uninstalling, shut down all guests and finish pending work.
-    Uninstall preserves your VM library and original operator account.
+    Homebrew uses sudo to install the system service. On first install,
+    the service runs as the Mac user who ran Homebrew.
+
+    Check the installation as that user, without sudo.
+      spook service status
+      spook doctor
+
+    Stop all VMs before upgrading or uninstalling.
+    Uninstall keeps your VM library and its original operator settings.
   EOS
 end
