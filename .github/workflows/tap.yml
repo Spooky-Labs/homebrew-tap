@@ -92,7 +92,7 @@ jobs:
         timeout-minutes: 2
         run: |
           set -euo pipefail
-          spook stats --guest --json | jq -e '.guests == [] and .hostCPUs > 0'
+          spook stats --json | jq -e '.guests == [] and .hostCPUs > 0'
           report="$RUNNER_TEMP/stats.jsonl"
           spook stats --watch --interval 120 --json > "$report" &
           watcher=$!
